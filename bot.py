@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MATRIXX PREMIUM SMS BOT – Final Fixed Version
+VERTEX PREMIUM SMS BOT – Final Fixed Version
 - /start works reliably with error handling
 - Premium emoji IDs for WhatsApp (5233354831984353090) and Togo flag (5294097669688415562)
 - Number assignment message uses premium emojis in a clean layout
@@ -67,7 +67,7 @@ from all_formats import (
 # =========================== CONFIGURATION ===========================
 # Bot token stored base64-encoded to avoid a plain-text token in source.
 # Decodes to the bot token; env var BOT_TOKEN overrides it.
-_BOT_TOKEN_ENC = "ODk1ODY2OTI2ODpBQUZQMjhuQmtHa1VOOHRCTS1oS1l3WEpVLWEtZkt0WG5Nbw=="
+_BOT_TOKEN_ENC = "OTE0MjkzODcyNDpBQUg0TlFMTkdyb1o2NU82OEsyQm1KY3lfcGtvcXB6b1FmNA=="
 BOT_TOKEN = os.getenv("BOT_TOKEN") or base64.b64decode(_BOT_TOKEN_ENC).decode("utf-8")
 
 # Temp email services - free, no API key required.
@@ -77,7 +77,7 @@ MAILTM_BASE = "https://api.mail.tm"
 TEMPMAILIO_BASE = "https://api.internal.temp-mail.io/api/v3"
 TEMP_EMAIL_POLL_SECONDS = 2  # fast polling
 TEMP_EMAIL_FULL_BODY = True  # deliver the complete email body, no OTP extraction
-ADMIN_ID = int(os.getenv("ADMIN_ID", "8921746989"))
+ADMIN_ID = int(os.getenv("ADMIN_ID", "8119221293"))
 EXTRA_ADMINS = []
 
 WSS_URL = "wss://ivasms.qzz.io:2087/livesms?token=eyJpdiI6InlUVmNva1RlSU8vMWZaVm1zTTB1QUE9PSIsInZhbHVlIjoicDZMSXNxWmJGZC81Qy9BbzhBUVR3N0hLTXpiU0xXdDUrZXBmNjd0MmZsS295ZGZ4ay9qcktSQ1p4cDFZVlJTYlQ4dFFBcUo1TzZaMHdEUXZxVy8xTXFKQng4ekoyU0FzL2VkRkhDRkQ2Wkdxc0s2TmpoSi9acGlydi9sN0FhMVJISHQ3TUJOSXNFamNndTlrVWRMeFpLTU83VkZROEtLUGtQbld0aU5JcGRLQ2lPL3dHdzk1ZXlXc3pYMy84VkduU3Z1dmllSlBDQ3RKVElEc215QTBvRVkyVkVHclQ0Z3ExOFVWNFpkb3lMdWpHeDhWTG1yWllUbEgwemtQYTNyL2ROQmZuRlp3M1VDbjc3RWdNK1JKRU5abGRHNFR0d1VWZE13K2tOdjVxSEE0clpWbUxPZDFvaXdJUjhtS3AvTllKY2dDNCs3b0N6QWptck9zN3Z0MDFqaUh0bVFZOUNMdTNITEVKWnMwdHJ3aHc5V29HL2s5OGZqN3NINmg1VEpyTHQwdXllV1NXR2hDZzVKSXpIblJUcUFZVlZ0NDhTNm1aeEhscXlyVVZDRVNlRFQvUngxQmNTL0FiZCtUOVB4SllwVmc4RjBtUDZLZDBKblh6WERjVWFXdk91Vk1aNVJwcGVFTGhxN3QrWmF5VVNRSTZWUG1PTXowNEptTmk1bE16TGZtRWZPZGN6aGUxSk5MWUtsSzJnPT0iLCJtYWMiOiI5YzdiYTE3M2E3OTViMDlmMmU4Yjc1N2FlZmMwNmUzOWU5NDE1ZDIyMWY0Yzk4ZjgzNGU4MDU3Yjg2YzMxZjY3IiwidGFnIjoiIn0%3D&user=81d1d9839bdd2141f706d3cf6ee686ef"
@@ -94,9 +94,9 @@ ALLOWED_SERVICES = {
     "youtube", "github", "pinterest", "paypal", "booking", "tala", "olx",
     "stcpay", "unknown"
 }
-REFERRAL_REWARD = 0.10
-REFERRAL_OTP_THRESHOLD = 3  # referrer earns when an invited user receives this many OTPs
-MIN_WITHDRAWAL = 1.0
+REFERRAL_REWARD = 0.09
+REFERRAL_OTP_THRESHOLD = 100  # referrer earns when an invited user receives this many OTPs
+MIN_WITHDRAWAL = 0.2
 MAX_WITHDRAWAL = 5.0
 
 def get_min_withdrawal():
@@ -2264,7 +2264,6 @@ def log_traffic(app_name, country):
     """
     app = (str(app_name or "Unknown").strip() or "Unknown")
     ctry = (str(country or "Unknown").strip() or "Unknown")
-    _prune_stale_traffic(_db_lock)
     try:
         with _db_lock:
             conn = _get_conn()
@@ -2276,21 +2275,6 @@ def log_traffic(app_name, country):
             conn.close()
     except Exception as e:
         logger.warning(f"log_traffic failed: {e}")
-
-def _prune_stale_traffic(lock):
-    try:
-        with lock:
-            conn = _get_conn()
-            c = conn.cursor()
-            c.execute(
-                "DELETE FROM traffic_log WHERE timestamp < datetime(?, ?)",
-                (datetime.now().strftime("%Y-%m-%d %H:00:00"), "-24 hours"),
-            )
-            conn.commit()
-            conn.close()
-    except Exception as e:
-        logger.warning(f"_prune_stale_traffic failed: {e}")
-
 
 def get_traffic_rows(limit=25):
     """Traffic rows with each entry's share of total traffic, newest-first."""

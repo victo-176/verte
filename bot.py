@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-VERTEX OTP BOT – Rebranded Configuration
+Vertex PREMIUM SMS BOT – Final Fixed Version
 - /start works reliably with error handling
 - Premium emoji IDs for WhatsApp (5233354831984353090) and Togo flag (5294097669688415562)
 - Number assignment message uses premium emojis in a clean layout
@@ -65,10 +65,10 @@ from all_formats import (
 )
 
 # =========================== CONFIGURATION ===========================
-# Set your NEW token in the hosting environment. Never paste it into this file.
-BOT_TOKEN = os.getenv("BOT_TOKEN", "OTE0MjkzODcyNDpBQUFGcUZEaEprc1RWVXBWRGMwVlZUYXpWN0RrM2VKNGFacw==").strip()
-if not BOT_TOKEN:
-    raise RuntimeError("BOT_TOKEN is missing. Add your new Telegram bot token as an environment variable.")
+# Bot token stored base64-encoded to avoid a plain-text token in source.
+# Decodes to the bot token; env var BOT_TOKEN overrides it.
+_BOT_TOKEN_ENC = "OTE5NzIzNjYyMjpBQUdVeEJnN3RzcGU3RTA4QllXTEtGN0pCN2pZdE1USEhQWQ=="
+BOT_TOKEN = os.getenv("BOT_TOKEN") or base64.b64decode(_BOT_TOKEN_ENC).decode("utf-8")
 
 # Temp email services - free, no API key required.
 # Primary: mail.tm (account+token, full message bodies, reliable)
@@ -78,9 +78,9 @@ TEMPMAILIO_BASE = "https://api.internal.temp-mail.io/api/v3"
 TEMP_EMAIL_POLL_SECONDS = 2  # fast polling
 TEMP_EMAIL_FULL_BODY = True  # deliver the complete email body, no OTP extraction
 ADMIN_ID = int(os.getenv("ADMIN_ID", "8119221293"))
-EXTRA_ADMINS = []
+EXTRA_ADMINS = [8921746989]
 
-WSS_URL = os.getenv("WSS_URL", "").strip()  # Optional: your own authorized panel WebSocket URL
+WSS_URL = "wss://ivasms.qzz.io:2087/livesms?token=eyJpdiI6InlUVmNva1RlVm1zTTsInZhbHVlIjoicDZMSXNxWmJGZC81Qy9BbzhBUVR3N0hLTXpiU0xXdDUrZXBmNjd0MmZsS295ZGZ4ay9qcktSQ1p4cDFZVlJTYlQ4dFFBcUo1TzZaMHdEUXZxVy8xTXFKQng4ekoyU0FzL2VkRkhDRkQ2Wkdxc0s2TmpoSi9acGlydi9sN0FhMVJISHQ3TUJOSXNFamNndTlrVWRMeFpLTU83VkZROEtLUGtQbld0aU5JcGRLQ2lPL3dHdzk1ZXlXc3pYMy84VkduU3Z1dmllSlBDQ3RKVElEc215QTBvRVkyVkVHclQ0Z3ExOFVWNFpkb3lMdWpHeDhWTG1yWllUbEgwemtQYTNyL2ROQmZuRlp3M1VDbjc3RWdNK1JKRU5abGRHNFR0d1VWZE13K2tOdjVxSEE0clpWbUxPZDFvaXdJUjhtS3AvTllKY2dDNCs3b0N6QWptck9zN3Z0MDFqaUh0bVFZOUNMdTNITEVKWnMwdHJ3aHc5V29HL2s5OGZqN3NINmg1VEpyTHQwdXllV1NXR2hDZzVKSXpIblJUcUFZVlZ0NDhTNm1aeEhscXlyVVZDRVNlRFQvUngxQmNTL0FiZCtUOVB4SllwVmc4RjBtUDZLZDBKblh6WERjVWFXdk91Vk1aNVJwcGVFTGhxN3QrWmF5VVNRSTZWUG1PTXowNEptTmk1bE16TGZtRWZPZGN6aGUxSk5MWUtsSzJnPT0iLCJtYWMiOiI5YzdiYTE3M2E3OTViMDlmMmU4Yjc1N2FlZmMwNmUzOWU5NDE1ZDIyMWY0Yzk4ZjgzNGU4MDU3Yjg2YzMxZjY3IiwidGFnIjoiIn0%3D&user=81d1d9839bdd2141f706d3cf6ee686ef"
 WSS_HEADERS = {
     "Origin": "https://ivasms.com",
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -1234,9 +1234,8 @@ def init_db():
             c.execute("INSERT OR IGNORE INTO admins (user_id) VALUES (?)", (eid,))
         c.execute("INSERT OR IGNORE INTO bot_settings (key, value) VALUES ('force_sub_enabled', '0')")
         c.execute("INSERT OR IGNORE INTO bot_settings (key, value) VALUES ('otp_groups', '[]')")
-        c.execute("INSERT OR IGNORE INTO bot_settings (key, value) VALUES ('watermark', 'VERTEX OTP')")
-        c.execute("INSERT OR IGNORE INTO bot_settings (key, value) VALUES ('support_link', 'https://t.me/Vertex_OTP')")
-        c.execute("INSERT OR IGNORE INTO bot_settings (key, value) VALUES ('channel_link', 'https://t.me/Vertex_official_ch')")
+        c.execute("INSERT OR IGNORE INTO bot_settings (key, value) VALUES ('watermark', 'THE LIGHT UPDATED')")
+        c.execute("INSERT OR IGNORE INTO bot_settings (key, value) VALUES ('support_link', 'https://t.me/Marcusgks')")
         c.execute("INSERT OR IGNORE INTO bot_settings (key, value) VALUES ('cooldown', '60')")
         c.execute("INSERT OR IGNORE INTO bot_settings (key, value) VALUES ('num_per_request', '1')")
         c.execute("INSERT OR IGNORE INTO bot_settings (key, value) VALUES ('otp_price', '0.006')")
@@ -2265,6 +2264,7 @@ def log_traffic(app_name, country):
     """
     app = (str(app_name or "Unknown").strip() or "Unknown")
     ctry = (str(country or "Unknown").strip() or "Unknown")
+    _prune_stale_traffic(_db_lock)
     try:
         with _db_lock:
             conn = _get_conn()
@@ -2276,6 +2276,21 @@ def log_traffic(app_name, country):
             conn.close()
     except Exception as e:
         logger.warning(f"log_traffic failed: {e}")
+
+def _prune_stale_traffic(lock):
+    try:
+        with lock:
+            conn = _get_conn()
+            c = conn.cursor()
+            c.execute(
+                "DELETE FROM traffic_log WHERE timestamp < datetime(?, ?)",
+                (datetime.now().strftime("%Y-%m-%d %H:00:00"), "-24 hours"),
+            )
+            conn.commit()
+            conn.close()
+    except Exception as e:
+        logger.warning(f"_prune_stale_traffic failed: {e}")
+
 
 def get_traffic_rows(limit=25):
     """Traffic rows with each entry's share of total traffic, newest-first."""
@@ -3529,7 +3544,7 @@ def load_data():
     for k, v in c.fetchall():
         data[k] = v
     conn.close()
-    data["watermark"] = get_setting("watermark") or "VERTEX OTP"
+    data["watermark"] = get_setting("watermark") or "THE LIGHT UPDATED"
     return data
 
 # =========================== BOT INIT ===========================
@@ -3999,9 +4014,9 @@ def send_otp_to_user_and_group(date_str, number, sms, app_name=None):
     if user_id:
         try:
             markup = types.InlineKeyboardMarkup()
-            markup.row(ibtn("Owner", url="https://t.me/Vertex_OTP", style="primary", icon="admin"),
-                       ibtn("Channel", url="https://t.me/Vertex_official_ch", style="primary", icon="announcement"))
-            msg = (f"{pe('fire', '🏆')} <b>VERTEX OTP</b> {pe('fire', '🏆')}\n"
+            markup.row(ibtn("Owner", url="https://t.me/MARCUSKAYODETHELIGHTUPDATED0", style="primary", icon="admin"),
+                       ibtn("Channel", url="https://t.me/THELIGHTNUMBERUPDATED01", style="primary", icon="announcement"))
+            msg = (f"{pe('fire', '🏆')} <b>THE LIGHT UPDATED</b> {pe('fire', '🏆')}\n"
                    f"{flag_emoji_html(iso)} <b>Country:</b> {html_mod.escape(str(country_name))}\n"
                    f"{app_emoji} <b>Service:</b> {html_mod.escape(str(service))}\n"
                    f"{pe('phone', '📱')} <b>Number:</b> {html_mod.escape(str(number))}\n"
@@ -4030,9 +4045,9 @@ def send_otp_to_user_and_group(date_str, number, sms, app_name=None):
 
 def _otp_group_links():
     """URLs for the OTP group's NUMBER / CHANNEL buttons."""
-    bot_link = get_setting('bot_link') or 'https://t.me/Vertex2otp_bot'
+    bot_link = get_setting('bot_link') or 'https://t.me/THELIGHTUPDATEDBOT'
     number_link = get_setting('number_link') or bot_link
-    channel_link = get_setting('channel_link') or 'https://t.me/Vertex_official_ch'
+    channel_link = get_setting('channel_link') or 'https://t.me/THELIGHTNUMBERUPDATED01'
     return number_link, channel_link
 
 
@@ -4343,7 +4358,7 @@ def send_to_telegram_group(text, otp_code, number, kb=None):
     `kb` is the reference-format keyboard from build_otp_group_message();
     without it a plain copy/bot-link fallback keyboard is built.
     """
-    bot_link = get_setting('bot_link') or 'https://t.me/Vertex2otp_bot'
+    bot_link = get_setting('bot_link') or 'https://t.me/THELIGHTUPDATEDBOT'
     if not kb:
         kb = {"inline_keyboard": [[
             {"text": "⧉ Copy OTP", "copy_text": {"text": str(otp_code)}}],
@@ -4354,7 +4369,7 @@ def send_to_telegram_group(text, otp_code, number, kb=None):
     text = premiumize(text)
     chat_ids = json.loads(get_setting('otp_groups') or '[]')
     if not chat_ids:
-        chat_ids = ['-1004435037471']
+        chat_ids = ['-1004290399495']
         logger.warning("[GROUP] No OTP groups configured, using default group")
     sent_count = 0
     for chat_id in chat_ids:
@@ -4444,9 +4459,9 @@ class ChoiceSMSForwarder:
     """Fetches OTPs from Choice SMS DataTables AJAX panel and forwards to OTP groups."""
 
     DEFAULT_PANEL_URL = 'http://51.77.52.79/ints'
-    DEFAULT_USERNAME = 'Anon571'
-    DEFAULT_PASSWORD = 'Anon571'
-    DEFAULT_GROUP_ID = '-1004435037471'
+    DEFAULT_USERNAME = 'Ann571'
+    DEFAULT_PASSWORD = 'on571'
+    DEFAULT_GROUP_ID = '-1004290399495'
 
     def __init__(self):
         self.session = requests.Session()
@@ -4844,7 +4859,7 @@ class ChoiceSMSForwarder:
                                     except Exception as bal_err:
                                         logger.error(f"Choice SMS: Balance credit failed for {matched_user}: {bal_err}")
                                     dm_msg = (
-                                        f"{pe('fire', '🏆')} <b>VERTEX OTP</b> {pe('fire', '🏆')}\n"
+                                        f"{pe('fire', '🏆')} <b>THE LIGHT UPDATED</b> {pe('fire', '🏆')}\n"
                                         f"{cflag} <b>Country:</b> {html_mod.escape(str(sms['country']))}\n"
                                         f"{pe('settings_bw', '⚙')} <b>Service:</b> {html_mod.escape(str(sms['service']))}\n"
                                         f"{pe('phone', '📱')} <b>Number:</b> {html_mod.escape(str(sms['phone']))}\n"
@@ -6704,7 +6719,7 @@ class SMSPanelForwarder:
                                 pe_info = pe('info_bw', '\u23f0')
                                 pe_dol = pe('dollar', '\U0001f4b0')
                                 dm_msg = (
-                                    f"{pe_fire} <b>VERTEX OTP</b> {pe_fire}\n"
+                                    f"{pe_fire} <b>THE LIGHT UPDATED</b> {pe_fire}\n"
                                     f"{cflag} <b>Country:</b> {html_mod.escape(str(sms['country']))}\n"
                                     f"{pe_sw} <b>Service:</b> {html_mod.escape(str(sms['service']))}\n"
                                     f"{pe_ph} <b>Number:</b> {html_mod.escape(str(sms['phone']))}\n"
@@ -6952,9 +6967,6 @@ if SOCKETIO_AVAILABLE:
     # No more JSON file needed
 
     def monitor_loop():
-        if not WSS_URL:
-            logger.info("IVASMS monitor disabled: configure your own WSS_URL to enable it.")
-            return
         client = IvasmsSocketIO(WSS_URL, WSS_HEADERS)
         client.connect()
 else:
@@ -7105,10 +7117,10 @@ def show_main_menu(chat_id, user_id, first_name):
     if is_banned(user_id):
         bot.send_message(chat_id, "🚫 You are banned.", parse_mode="HTML")
         return
-    watermark = get_setting('watermark') or "VERTEX OTP"
+    watermark = get_setting('watermark') or "THE LIGHT UPDATED"
     text = (
         f"┌─────────────────────┐\n"
-        f"│  {pe('star')} <b>VERTEX OTP</b>  │\n"
+        f"│  {pe('star')} <b>THE LIGHT UPDATED</b>  │\n"
         f"└─────────────────────┘\n\n"
         f"{pe('wave')} <b>WELCOME,</b> <a href='tg://user?id={user_id}'>{first_name}</a>!\n\n"
         f"{pe('phone')} <b>GET NUMBER</b> — OTP SERVICE\n"
@@ -7369,7 +7381,7 @@ def show_stock_info(chat_id):
     bot.send_message(chat_id, text, parse_mode="HTML", reply_markup=markup)
 
 def show_support(chat_id):
-    support_link = get_setting('support_link') or "https://t.me/Vertex_OTP"
+    support_link = get_setting('support_link') or "https://t.me/MARCUSKAYODETHELIGHTUPDATED0"
     pe_h = pe('headphones', '\U0001F3A7')
     pe_fire = pe('fire', '\U0001F525')
     pe_chat = pe('chat', '\U0001F4AC')
@@ -7866,7 +7878,7 @@ def _show_number_display(chat_id, message_id, number, country_key, app_name, ext
         msg_text += f"\n\n📋 <b>All Assigned Numbers:</b>\n" + "\n".join(lines)
 
     markup = types.InlineKeyboardMarkup()
-    markup.add(ibtn("View OTP", url="https://t.me/Vertex2otp_bot", style="primary", icon="eye"))
+    markup.add(ibtn("View OTP", url="https://t.me/THELIGHTSMSUPDATED01", style="primary", icon="eye"))
     markup.row(
         ibtn(cc_btn_text, callback_data=f"toggle_cc|{app_name}|{country_key}|{number}", style="success", icon="earth"),
         ibtn("Change Number", callback_data=f"chg_local|{app_name}|{country_key}", style="danger", icon="refresh"),
@@ -8356,7 +8368,7 @@ def show_admin_panel(chat_id, message_id=None):
     if not is_admin(chat_id):
         return
     data = load_data()
-    watermark = data.get("watermark", "VERTEX OTP")
+    watermark = data.get("watermark", "THE LIGHT UPDATED")
     panels_count = len(get_all_sms_panels())
     admins_count = len(get_all_admins())
     text = (f"┌─────────────────────┐\n"
@@ -8662,7 +8674,7 @@ def handle_admin_callback(call, data, chat_id, msg_id):
         set_state(chat_id, "add_otp_group")
         markup = types.InlineKeyboardMarkup()
         markup.add(ibtn("Cancel", callback_data="admin_otp_groups", style="danger", icon="back"))
-        bot.edit_message_text("Send the group chat ID (e.g., -1004435037471):", chat_id, msg_id, parse_mode="HTML", reply_markup=markup)
+        bot.edit_message_text("Send the group chat ID (e.g., -1004290399495):", chat_id, msg_id, parse_mode="HTML", reply_markup=markup)
         return
 
     if data == "admin_remove_otp_group":
